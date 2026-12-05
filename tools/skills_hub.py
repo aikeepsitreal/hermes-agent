@@ -457,6 +457,11 @@ class GitHubAuth:
                 "exp": now + (10 * 60),
                 "iss": app_id,
             }
+            # External API: GitHub Apps accept only RS256 installation
+            # JWTs (docs.github.com, "Generating a JSON Web Token (JWT)
+            # for a GitHub App"). Do not route this through
+            # security.jwt_signing_algorithm — api.github.com rejects
+            # anything else. See docs/PQ-NOTES.md.
             encoded_jwt = jwt.encode(payload, private_key, algorithm="RS256")
 
             resp = httpx.post(
@@ -1378,7 +1383,7 @@ class WellKnownSkillSource(SkillSource):
         }
 
     def _parse_index(self, index_url: str) -> Optional[dict]:
-        cache_key = f"well_known_index_{hashlib.md5(index_url.encode()).hexdigest()}"
+        cache_key = f"well_known_index_{_ephemeral_cache_digest(index_url)}"
         cached = _read_index_cache(cache_key)
         if isinstance(cached, dict) and isinstance(cached.get("skills"), list):
             return cached
@@ -1663,7 +1668,7 @@ class SkillsShSource(SkillSource):
             # entries; the sitemap walks the full ~20k+ catalog.
             return self._sitemap_catalog(limit)
 
-        cache_key = f"skills_sh_search_{hashlib.md5(f'{query}|{limit}'.encode()).hexdigest()}"
+        cache_key = f"skills_sh_search_{_ephemeral_cache_digest(f'{query}|{limit}')}"
         cached = _read_index_cache(cache_key)
         if cached is not None:
             return [SkillMeta(**item) for item in cached][:limit]
@@ -1890,7 +1895,7 @@ class SkillsShSource(SkillSource):
         )
 
     def _fetch_detail_page(self, identifier: str) -> Optional[dict]:
-        cache_key = f"skills_sh_detail_{hashlib.md5(identifier.encode()).hexdigest()}"
+        cache_key = f"skills_sh_detail_{_ephemeral_cache_digest(identifier)}"
         cached = _read_index_cache(cache_key)
         if isinstance(cached, dict):
             return cached
@@ -2388,7 +2393,7 @@ class ClawHubSource(SkillSource):
 
         # Non-empty query catalog miss, or catalog walker failure: fall back to
         # the lightweight listing API for a best-effort response.
-        cache_key = f"clawhub_search_listing_v1_{hashlib.md5(query.encode()).hexdigest()}_{limit}"
+        cache_key = f"clawhub_search_listing_v1_{_ephemeral_cache_digest(query)}_{limit}"
         cached = _read_index_cache(cache_key)
         if cached is not None:
             return self._finalize_search_results(
@@ -2514,7 +2519,7 @@ class ClawHubSource(SkillSource):
         )
 
     def _search_catalog(self, query: str, limit: int = 10) -> List[SkillMeta]:
-        cache_key = f"clawhub_search_catalog_v1_{hashlib.md5(f'{query}|{limit}'.encode()).hexdigest()}"
+        cache_key = f"clawhub_search_catalog_v1_{_ephemeral_cache_digest(f'{query}|{limit}')}"
         cached = _read_index_cache(cache_key)
         if cached is not None:
             return [SkillMeta(**s) for s in cached][:limit]
@@ -3621,6 +3626,16 @@ class OptionalSkillSource(SkillSource):
 # ---------------------------------------------------------------------------
 # Shared cache helpers (used by multiple adapters)
 # ---------------------------------------------------------------------------
+
+def _ephemeral_cache_digest(material: str) -> str:
+    """SHA-256 hex for an ephemeral hub index-cache filename.
+
+    These names only identify TTL files under the hub cache directory.
+    They are not a persisted skill identity, so a stale MD5-named file
+    simply misses and expires. See docs/PQ-NOTES.md.
+    """
+    return hashlib.sha256(material.encode("utf-8")).hexdigest()
+
 
 def _read_index_cache(key: str) -> Optional[Any]:
     """Read cached data if not expired."""

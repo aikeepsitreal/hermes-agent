@@ -12142,7 +12142,9 @@ def _compute_mcp_rev() -> str:
             sort_keys=True,
             default=str,
         )
-        return hashlib.sha1(rev_src.encode()).hexdigest()[:12]
+        # Recomputed on each poll by both sides. Not persisted, so the
+        # digest can be SHA-256. Truncation stays 12 hex chars.
+        return hashlib.sha256(rev_src.encode()).hexdigest()[:12]
     except Exception:
         return ""
 

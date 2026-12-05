@@ -445,6 +445,10 @@ class NousDashboardAuthProvider(DashboardAuthProvider):
             claims = jwt.decode(
                 access_token,
                 signing_key.key,
+                # External API: Nous Portal access tokens are RS256 JWTs
+                # verified against the portal JWKS. Do not follow
+                # security.jwt_signing_algorithm here — Portal does not mint
+                # any other alg. See docs/PQ-NOTES.md.
                 algorithms=["RS256"],
                 # Contract C2: aud is the bare client_id.
                 audience=self._client_id,

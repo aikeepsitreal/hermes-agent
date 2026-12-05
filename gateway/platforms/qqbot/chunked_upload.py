@@ -366,6 +366,7 @@ class ChunkedUploader:
         data = await asyncio.get_running_loop().run_in_executor(
             None, _read_file_chunk, file_path, offset, length
         )
+        # External API: QQ upload_part_finish checks this part's MD5.
         md5_hex = hashlib.md5(data).hexdigest()
 
         logger.debug(
@@ -557,7 +558,12 @@ def _read_file_chunk(file_path: str, offset: int, length: int) -> bytes:
 
 
 def _compute_file_hashes(file_path: str, file_size: int) -> Dict[str, str]:
-    """Compute md5, sha1, and md5_10m in a single pass."""
+    """Compute md5, sha1, and md5_10m in a single pass.
+
+    External API: QQ Bot upload_prepare requires these three digests
+    (full MD5, full SHA1, and MD5 of the first 10,002,432 bytes).
+    Do not substitute SHA-256.
+    """
     md5 = hashlib.md5()
     sha1 = hashlib.sha1()
     md5_10m = hashlib.md5()

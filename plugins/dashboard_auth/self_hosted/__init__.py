@@ -111,7 +111,17 @@ _DEFAULT_SCOPES = "openid profile email"
 # ES256 is common on modern self-hosted IDPs (Zitadel, newer Keycloak realms).
 # HS256 is deliberately excluded — it implies a shared secret we don't have in
 # the public-client model and is a well-known JWT confusion footgun.
+# ``security.jwt_signing_algorithm`` (default RS256, already in this tuple)
+# can append another asymmetric algorithm PyJWT implements. It does not
+# replace this set. See hermes_cli.jwt_signing and docs/PQ-NOTES.md.
 _ALLOWED_ID_TOKEN_ALGS = ("RS256", "ES256", "RS384", "RS512", "ES384", "ES512")
+
+
+def _id_token_algorithms() -> list:
+    """ID-token algorithms for this process, defaulting to the historical set."""
+    from hermes_cli.jwt_signing import extend_allowed_algorithms
+
+    return extend_allowed_algorithms(_ALLOWED_ID_TOKEN_ALGS)
 
 # httpx timeouts.
 _DISCOVERY_TIMEOUT_SEC = 10.0
@@ -626,7 +636,7 @@ class SelfHostedOIDCProvider(DashboardAuthProvider):
             claims = jwt.decode(
                 id_token,
                 signing_key.key,
-                algorithms=list(_ALLOWED_ID_TOKEN_ALGS),
+                algorithms=_id_token_algorithms(),
                 audience=self._client_id,
                 issuer=disco["issuer"],
                 options={"require": ["exp", "iat", "aud", "iss", "sub"]},

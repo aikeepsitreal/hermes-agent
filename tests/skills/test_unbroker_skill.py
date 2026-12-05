@@ -279,6 +279,7 @@ def test_all_names_and_locations_dedupe():
 def test_subject_id_is_opaque_no_name_leak():
     sid = dossier.new_subject_id("Maiden Married Person")
     assert sid.startswith("sub_")
+    assert len(sid) == len("sub_") + 10
     assert "maiden" not in sid.lower() and "person" not in sid.lower()
     assert dossier.new_subject_id("Maiden Married Person") != sid  # not derived from the name
 

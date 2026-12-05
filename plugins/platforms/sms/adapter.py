@@ -254,10 +254,12 @@ class SmsAdapter(BasePlatformAdapter):
     ) -> bool:
         """Validate ``X-Twilio-Signature`` header (HMAC-SHA1, base64).
 
+        External API: Twilio signs this header with HMAC-SHA1. Leave
+        hashlib.sha1 — a SHA-256 MAC will never match Twilio's signature.
+        https://www.twilio.com/docs/usage/security#validating-requests
+
         Tries both with and without the default port for the URL scheme,
         since Twilio may sign with either variant.
-
-        Algorithm: https://www.twilio.com/docs/usage/security#validating-requests
         """
         if self._check_signature(url, post_params, signature):
             return True

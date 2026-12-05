@@ -112,6 +112,7 @@ def _mint_token(
     return jwt.encode(
         claims,
         rsa_keypair["private_pem"],
+        # RS256 matches Nous Portal access tokens. External issuer.
         algorithm="RS256",
         headers={"kid": rsa_keypair["kid"]},
     )

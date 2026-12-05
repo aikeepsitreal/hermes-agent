@@ -59,6 +59,12 @@ class PKCS7Encoder:
 
 
 def _sha1_signature(token: str, timestamp: str, nonce: str, encrypt: str) -> str:
+    """WeCom callback msg_signature.
+
+    External API: WeCom/WeChat Work requires SHA1 of the sorted token,
+    timestamp, nonce, and encrypt fields. The platform rejects any other
+    digest. https://developer.work.weixin.qq.com/document/path/90968
+    """
     parts = sorted([token, timestamp, nonce, encrypt])
     return hashlib.sha1("".join(parts).encode("utf-8")).hexdigest()
 

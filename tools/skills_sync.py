@@ -9,6 +9,11 @@ Manifest format (v2): each line is "skill_name:origin_hash" where origin_hash
 is the MD5 of the bundled skill at the time it was last synced to the user dir.
 Old v1 manifests (plain names without hashes) are auto-migrated.
 
+The MD5 digest is stored in ~/.hermes/skills/.bundled_manifest and compared
+against the user copy. Replacing it with SHA-256 would make every installed
+bundled skill look user-modified and skip updates. Leave MD5 until a
+manifest version bump migrates existing lines. See docs/PQ-NOTES.md.
+
 Update logic:
   - NEW skills (not in manifest): copied to user dir, origin hash recorded.
   - EXISTING skills (in manifest, present in user dir):
@@ -252,7 +257,12 @@ def _compute_relative_dest(skill_dir: Path, bundled_dir: Path) -> Path:
 
 
 def _dir_hash(directory: Path) -> str:
-    """Compute a hash of all file contents in a directory for change detection."""
+    """MD5 of all file contents in a directory, for change detection.
+
+    External-to-this-function persistence: the digest is written into
+    ``.bundled_manifest`` and compared to the user copy. Keep MD5 so
+    existing manifests still match. See docs/PQ-NOTES.md.
+    """
     hasher = hashlib.md5()
     try:
         for fpath in sorted(directory.rglob("*")):

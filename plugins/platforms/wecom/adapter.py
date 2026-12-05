@@ -1244,6 +1244,8 @@ class WeComAdapter(BasePlatformAdapter):
                 "filename": filename,
                 "total_size": total_size,
                 "total_chunks": total_chunks,
+                # External API: WeCom media upload init requires an MD5 of
+                # the file bytes in "md5". The platform checks it.
                 "md5": hashlib.md5(data).hexdigest(),
             },
         )

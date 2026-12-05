@@ -200,7 +200,11 @@ class TestStartupGuard:
 # ── Twilio signature validation ────────────────────────────────────
 
 def _compute_twilio_signature(auth_token, url, params):
-    """Reference implementation of Twilio's signature algorithm."""
+    """Reference implementation of Twilio's signature algorithm.
+
+    External API: HMAC-SHA1, matching X-Twilio-Signature. Do not switch
+    this fixture to SHA-256 or the adapter check will fail.
+    """
     data_to_sign = url
     for key in sorted(params.keys()):
         data_to_sign += key + params[key]

@@ -1450,7 +1450,9 @@ class WeixinAdapter(BasePlatformAdapter):
         item_list = message.get("item_list") or []
         text = _extract_text(item_list)
         if text:
-            content_key = f"content:{sender_id}:{hashlib.md5(text.encode()).hexdigest()}"
+            # In-memory dedup fingerprint (MessageDeduplicator TTL). Not
+            # persisted, so SHA-256 does not touch stored sessions.
+            content_key = f"content:{sender_id}:{hashlib.sha256(text.encode()).hexdigest()}"
             if self._dedup.is_duplicate(content_key):
                 logger.debug("[%s] Content-dedup: skipping duplicate message from %s", self.name, sender_id)
                 return
@@ -2154,6 +2156,8 @@ class WeixinAdapter(BasePlatformAdapter):
         filekey = secrets.token_hex(16)
         aes_key = secrets.token_bytes(16)
         rawsize = len(plaintext)
+        # External API: WeChat iLink getUploadUrl requires rawfilemd5, the
+        # MD5 of the plaintext. The CDN rejects a mismatched digest.
         rawfilemd5 = hashlib.md5(plaintext).hexdigest()
         upload_response = await _get_upload_url(
             self._send_session,

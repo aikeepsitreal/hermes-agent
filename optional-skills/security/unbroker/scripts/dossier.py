@@ -22,7 +22,9 @@ def now() -> str:
 def new_subject_id(full_name: str = "") -> str:
     # Opaque id: derives NOTHING from the name, so PII never leaks into directory names,
     # case ids, drafts, or the audit log. full_name kept only for call compatibility.
-    return "sub_" + hashlib.sha1(os.urandom(8)).hexdigest()[:10]
+    # Opaque random id. Existing dossiers store the id string itself;
+    # nothing recomputes this digest from the name or the file.
+    return "sub_" + hashlib.sha256(os.urandom(8)).hexdigest()[:10]
 
 
 def create(identity: dict, consent: dict, residency: str = "US", prefs: dict | None = None) -> dict:

@@ -147,7 +147,9 @@ _GIT_TIMEOUT: int = max(10, min(60, env_int("HERMES_CHECKPOINT_TIMEOUT", 30)))
 # Max files to snapshot — skip huge directories to avoid slowdowns.
 _MAX_FILES = 50_000
 
-# Valid git commit hash pattern: 4–40 hex chars (short or full SHA-1/SHA-256).
+# Git object ids are hex. Git still defaults to SHA-1 (40) and can use
+# SHA-256 (64). We only check the shape; the algorithm is git's.
+# Short prefixes (4+) are accepted. See docs/PQ-NOTES.md.
 _COMMIT_HASH_RE = re.compile(r'^[0-9a-fA-F]{4,64}$')
 
 

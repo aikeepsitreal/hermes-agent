@@ -124,6 +124,10 @@ def verify_nas_fire_token(
 
         options = {"require": ["exp", "aud"]}
         decode_kwargs: Dict[str, Any] = dict(
+            # External API: NAS mints the cron-fire JWT with classical
+            # RSA/ECDSA (RS256/RS384/RS512/ES256/ES384). The allowlist has
+            # to match the keys NAS publishes. ML-DSA waits on NAS and on
+            # PyJWT. See docs/PQ-NOTES.md.
             algorithms=["RS256", "RS384", "RS512", "ES256", "ES384"],
             audience=expected_audience,
             leeway=leeway_seconds,

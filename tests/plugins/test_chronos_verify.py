@@ -32,6 +32,8 @@ def rsa_keys():
 
 def _mint(priv, claims):
     import jwt
+    # RS256 matches the NAS cron-fire tokens the verifier accepts.
+    # External issuer; do not switch this fixture to another alg.
     return jwt.encode(claims, priv, algorithm="RS256")
 
 

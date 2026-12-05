@@ -2252,6 +2252,13 @@ DEFAULT_CONFIG = {
         # for restricted networks, audited environments, or air-gapped
         # systems where any runtime install is unacceptable.
         "allow_lazy_installs": True,
+        # Algorithm Hermes will use when it mints its own JWT, and an extra
+        # algorithm the self-hosted OIDC provider will accept on an ID token.
+        # Default RS256 matches every current verifier. GitHub App, Nous
+        # Portal, and NAS cron-fire tokens ignore this key — those issuers
+        # require a fixed algorithm. ML-DSA is not accepted until PyJWT
+        # implements it. See docs/PQ-NOTES.md.
+        "jwt_signing_algorithm": "RS256",
     },
 
     "cron": {

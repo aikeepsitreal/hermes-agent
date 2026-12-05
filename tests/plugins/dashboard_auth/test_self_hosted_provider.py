@@ -122,6 +122,9 @@ def _mint_id_token(
     return jwt.encode(
         claims,
         rsa_keypair["private_pem"],
+        # RS256 is the OIDC default this provider accepts. The fixture
+        # stays RS256 so the default allowlist (not an opt-in alg) is
+        # what the test exercises.
         algorithm="RS256",
         headers={"kid": rsa_keypair["kid"]},
     )

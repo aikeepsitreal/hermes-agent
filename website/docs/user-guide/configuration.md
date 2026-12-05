@@ -2280,6 +2280,7 @@ security:
   tirith_path: "tirith"          # Path to tirith binary (default: "tirith" in $PATH)
   tirith_timeout: 5              # Seconds to wait for tirith scan before timing out
   tirith_fail_open: true         # Allow command execution if tirith is unavailable
+  jwt_signing_algorithm: RS256   # JWT alg Hermes accepts/mints (default RS256)
   website_blocklist:             # See Website Blocklist section below
     enabled: false
     domains: []
@@ -2291,6 +2292,7 @@ security:
 - `tirith_path` — path to the tirith binary. Set this if tirith is installed in a non-standard location.
 - `tirith_timeout` — maximum seconds to wait for a tirith scan. Commands proceed if the scan times out.
 - `tirith_fail_open` — when `true` (default), commands are allowed to execute if tirith is unavailable or fails. Set to `false` to block commands when tirith cannot verify them.
+- `jwt_signing_algorithm` — algorithm used when Hermes mints its own JWT, and an extra algorithm the self-hosted OIDC provider will accept on an ID token. **Default `RS256`**, which is already in the self-hosted allowlist, so leaving it unset changes nothing. Accepted overrides are the asymmetric algorithms the installed PyJWT build implements (`RS384`, `RS512`, `ES256`, `ES256K`, `ES384`, `ES512`, `ES521`, `PS256`, `PS384`, `PS512`, `EdDSA`). HMAC names and `none` are ignored. GitHub App JWTs, Nous Portal tokens, and NAS cron-fire tokens do not follow this key — those issuers require a fixed algorithm. ML-DSA is not accepted until PyJWT implements it; see `docs/PQ-NOTES.md`.
 
 ## Website Blocklist
 

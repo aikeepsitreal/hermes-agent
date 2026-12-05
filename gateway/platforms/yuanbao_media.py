@@ -106,7 +106,12 @@ def get_image_format(mime_type: str) -> int:
 
 
 def md5_hex(data: bytes) -> str:
-    """计算 MD5 十六进制摘要。"""
+    """MD5 hex digest required by the Yuanbao/Tencent file identity.
+
+    External API: the upload UUID is the MD5 of the file bytes. COS and
+    the Yuanbao media API address the object by that digest. Do not
+    switch it to SHA-256.
+    """
     return hashlib.md5(data).hexdigest()
 
 
@@ -284,6 +289,9 @@ def _cos_sign(
 ) -> str:
     """
     构建 COS 请求签名（q-sign-algorithm=sha1 方案）。
+
+    External API: Tencent COS requires HMAC-SHA1 and a SHA1 of the
+    HttpString when q-sign-algorithm=sha1. Do not switch either digest.
     参考：https://cloud.tencent.com/document/product/436/7778
 
     Args:

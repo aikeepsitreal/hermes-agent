@@ -3207,7 +3207,9 @@ class ContextCompressor(ContextEngine):
                 continue
             if len(content) < _PRUNE_MIN_CHARS:
                 continue
-            h = hashlib.md5(content.encode("utf-8", errors="replace")).hexdigest()[:12]
+            # In-pass dedup key only. Identical content still matches, and
+            # the digest is not written into the session.
+            h = hashlib.sha256(content.encode("utf-8", errors="replace")).hexdigest()[:12]
             if h in content_hashes:
                 # This is an older duplicate — replace with back-reference
                 result[i] = {**msg, "content": "[Duplicate tool output — same content as a more recent call]"}
